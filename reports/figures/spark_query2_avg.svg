@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="238" viewBox="0 0 980 238">
+<style>
+text{font-family:Arial,Helvetica,sans-serif;fill:#202020}
+.title{font-size:22px;font-weight:700}
+.subtitle{font-size:13px;fill:#555}
+.label{font-size:13px}
+.small{font-size:12px;fill:#444}
+.axis{stroke:#d0d0d0;stroke-width:1}
+.grid{stroke:#ececec;stroke-width:1}
+</style>
+<rect x="0" y="0" width="100%" height="100%" fill="#ffffff"/>
+<text x="34" y="34" class="title">MongoDB in-database Query 2 vs Spark DataFrame</text>
+<text x="34" y="58" class="subtitle">Average over all 36 full-grid scenarios; log-scaled bars, exact ms shown.</text>
+<line x1="245" y1="68" x2="720" y2="68" class="axis"/>
+<text x="34" y="108" class="label">Query 2 user trip stats</text>
+<rect x="245" y="94" width="270.2" height="18" rx="2" fill="#4c78a8"/>
+<text x="523.2" y="108" class="small">MongoDB: 136.29 ms</text>
+<rect x="245" y="120" width="475.0" height="18" rx="2" fill="#54a24b"/>
+<text x="728.0" y="134" class="small">Spark: 5730.70 ms</text>
+<rect x="245" y="193" width="14" height="14" fill="#4c78a8"/>
+<text x="265" y="204" class="small">MongoDB</text>
+<rect x="405" y="193" width="14" height="14" fill="#54a24b"/>
+<text x="425" y="204" class="small">Spark</text>
+</svg>

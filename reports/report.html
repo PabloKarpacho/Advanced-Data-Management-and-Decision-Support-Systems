@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>report</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="report.css" />
+</head>
+<body>
+<h1 id="advanced-data-management-project-report">Advanced Data
+Management Project Report</h1>
+<h2 id="goal-and-setup">1. Goal and Setup</h2>
+<p>The project implements the data management layer of a city mobility
+platform for shared electric vehicles in Italian cities. The system
+stores users, stations, trips, and events generated during trips.</p>
+<p>Implementation choices:</p>
+<ul>
+<li>Programming language: Python.</li>
+<li>Relational DBMS: PostgreSQL.</li>
+<li>Document DBMS: MongoDB.</li>
+<li>Graph DBMS: Neo4j.</li>
+<li>Batch processing: PySpark with GraphFrames, submitted to a Spark
+Docker container.</li>
+<li>Environment: Docker Compose for databases and Spark, <code>uv</code>
+for Python dependencies.</li>
+</ul>
+<h2 id="data-model">2. Data Model</h2>
+<h3 id="relational-schema">2.1 Relational Schema</h3>
+<p>The relational design uses four normalized tables:</p>
+<ul>
+<li><code>users(user_id, name, surname, birthdate, country)</code>.</li>
+<li><code>stations(station_id, name, city, capacity)</code>.</li>
+<li><code>trips(trip_id, user_id, start_station_id, end_station_id, start_time, end_time, total_cost)</code>.</li>
+<li><code>events(event_id, trip_id, event_time, event_type, event_value)</code>.</li>
+</ul>
+<p>Trips reference users and stations through foreign keys. Events
+reference trips through <code>trip_id</code>. The
+<code>event_value</code> column is <code>JSONB</code>, because the value
+differs by event type: GPS coordinates, error codes, battery telemetry,
+or delay minutes.</p>
+<p>This model favors consistency and avoids duplication. User and
+station attributes are stored once, so updates are cheap and safe. The
+cost is that analytical queries need joins.</p>
+<p>Implementation resources:</p>
+<ul>
+<li>Tortoise ORM model definitions:
+<code>src/dss_project/models.py</code>.</li>
+<li>PostgreSQL loading and ORM query implementation:
+<code>src/dss_project/relational.py</code>.</li>
+<li>Reference SQL DDL: <code>sql/schema.sql</code>.</li>
+</ul>
+<h3 id="document-schema">2.2 Document Schema</h3>
+<p>MongoDB stores one document per trip. Each trip document embeds:</p>
+<ul>
+<li>User snapshot.</li>
+<li>Start station snapshot.</li>
+<li>End station snapshot.</li>
+<li>List of event documents.</li>
+</ul>
+<p>This design is suitable because the main access pattern is
+trip-centric: Query 1 and Query 4 can be answered from a single
+collection. Events are embedded because they naturally belong to one
+trip and are usually read together with that trip.</p>
+<p>The trade-off is duplication. If a station name changes, old trip
+documents keep the previous snapshot unless a bulk update is executed.
+For historical trip analytics this is acceptable, because past trips can
+preserve the original station/user information.</p>
+<p>Implementation resources:</p>
+<ul>
+<li>MongoDB trip document generation:
+<code>src/dss_project/data_generation.py</code>.</li>
+<li>MongoDB loading, indexes, and aggregation queries:
+<code>src/dss_project/document.py</code>.</li>
+</ul>
+<h2 id="required-queries">3. Required Queries</h2>
+<p>Implementation and execution resources:</p>
+<ul>
+<li>PostgreSQL/Tortoise query implementation:
+<code>src/dss_project/relational.py</code>.</li>
+<li>MongoDB query implementation:
+<code>src/dss_project/document.py</code>.</li>
+<li>Executed notebook with visible outputs:
+<code>notebooks/adm_project.ipynb</code>.</li>
+<li>Benchmark runner: <code>src/dss_project/benchmark.py</code>, command
+<code>uv run dss-project benchmark --db-queries --full-grid</code>.</li>
+<li>Full timing artifact:
+<code>reports/query_benchmark_full_results.md</code>.</li>
+<li>Full-grid summary artifact:
+<code>reports/query_benchmark_full_summary.md</code>.</li>
+</ul>
+<h3 id="query-1">Query 1</h3>
+<p>Return all trips with user information and start/end station
+names.</p>
+<ul>
+<li>PostgreSQL: joins <code>trips</code>, <code>users</code>, and
+<code>stations</code> twice.</li>
+<li>MongoDB: projection from the embedded trip document.</li>
+</ul>
+<p>Measured Query 1 runtimes:</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">users</th>
+<th style="text-align: right;">trips</th>
+<th style="text-align: right;">events/trip</th>
+<th style="text-align: right;">MongoDB, ms</th>
+<th style="text-align: right;">PostgreSQL, ms</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">21.70</td>
+<td style="text-align: right;"><strong>8.38</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;"><strong>6.87</strong></td>
+<td style="text-align: right;">9.82</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">6.85</td>
+<td style="text-align: right;"><strong>5.80</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">6.33</td>
+<td style="text-align: right;"><strong>4.93</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">50000</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">15.70</td>
+<td style="text-align: right;"><strong>9.10</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">50000</td>
+<td style="text-align: right;">100000</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">5.49</td>
+<td style="text-align: right;"><strong>4.69</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Conclusion: Query 1 splits by scale. MongoDB wins at small scale (1k
+users, 10k trips) because embedded user/station snapshots avoid joins
+entirely. PostgreSQL wins at larger scales (10k+ users, 50k+ trips)
+where its index-backed joins outperform scanning the larger document
+collection.</p>
+<h3 id="query-2">Query 2</h3>
+<p>Return all users with number of trips and average trip duration.</p>
+<ul>
+<li>PostgreSQL: <code>LEFT JOIN</code> users to trips, then
+<code>GROUP BY user_id</code>.</li>
+<li>MongoDB: aggregation pipeline grouping by embedded
+<code>user.user_id</code>.</li>
+</ul>
+<p>PostgreSQL naturally returns users with zero trips because users are
+stored separately. The chosen MongoDB trip-centric schema only contains
+users that have at least one trip, unless a separate <code>users</code>
+collection is added. This is a known trade-off of the document
+model.</p>
+<p>Measured Query 2 runtimes:</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">users</th>
+<th style="text-align: right;">trips</th>
+<th style="text-align: right;">events/trip</th>
+<th style="text-align: right;">MongoDB, ms</th>
+<th style="text-align: right;">PostgreSQL, ms</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">50.75</td>
+<td style="text-align: right;"><strong>7.51</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">23.56</td>
+<td style="text-align: right;"><strong>11.74</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">28.57</td>
+<td style="text-align: right;"><strong>3.85</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">33.10</td>
+<td style="text-align: right;"><strong>8.14</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">50000</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">260.24</td>
+<td style="text-align: right;"><strong>7.68</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">50000</td>
+<td style="text-align: right;">100000</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">285.68</td>
+<td style="text-align: right;"><strong>2.22</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Conclusion: PostgreSQL is clearly faster for Query 2 in all 36
+full-grid scenarios. MongoDB latency grows with the number of trip
+documents because the aggregation scans embedded user snapshots, while
+PostgreSQL uses the normalized user-trip relationship directly.</p>
+<h3 id="query-3">Query 3</h3>
+<p>Return stations with number of trips starting there and ending
+there.</p>
+<ul>
+<li>PostgreSQL: two pre-aggregations over trips, joined to
+stations.</li>
+<li>MongoDB: two aggregations over embedded start and end station
+snapshots, merged in Python for display.</li>
+</ul>
+<p>Measured Query 3 runtimes:</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">users</th>
+<th style="text-align: right;">trips</th>
+<th style="text-align: right;">events/trip</th>
+<th style="text-align: right;">MongoDB, ms</th>
+<th style="text-align: right;">PostgreSQL, ms</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">29.90</td>
+<td style="text-align: right;"><strong>8.67</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">20.96</td>
+<td style="text-align: right;"><strong>12.10</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">20.87</td>
+<td style="text-align: right;"><strong>11.45</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">26.69</td>
+<td style="text-align: right;"><strong>11.99</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">50000</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">208.66</td>
+<td style="text-align: right;"><strong>34.89</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">50000</td>
+<td style="text-align: right;">100000</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">166.56</td>
+<td style="text-align: right;"><strong>22.95</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Conclusion: PostgreSQL wins Query 3 in all 36 full-grid scenarios.
+Station-level statistics are a direct aggregation over foreign keys,
+while MongoDB must aggregate start and end station snapshots separately
+from the trip-centric document design.</p>
+<h3 id="query-4">Query 4</h3>
+<p>Return trips containing at least one <code>ERROR</code> event.</p>
+<ul>
+<li>PostgreSQL: join trips to events and filter by indexed
+<code>event_type</code>.</li>
+<li>MongoDB: match <code>events.event_type = "ERROR"</code> in the
+embedded events array.</li>
+</ul>
+<p>Measured Query 4 runtimes:</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">users</th>
+<th style="text-align: right;">trips</th>
+<th style="text-align: right;">events/trip</th>
+<th style="text-align: right;">MongoDB, ms</th>
+<th style="text-align: right;">PostgreSQL, ms</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;"><strong>4.21</strong></td>
+<td style="text-align: right;">16.01</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;"><strong>2.94</strong></td>
+<td style="text-align: right;">8.90</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;"><strong>1.38</strong></td>
+<td style="text-align: right;">6.20</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;"><strong>3.56</strong></td>
+<td style="text-align: right;">9.48</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">50000</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;"><strong>2.52</strong></td>
+<td style="text-align: right;">5.54</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">50000</td>
+<td style="text-align: right;">100000</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;"><strong>1.86</strong></td>
+<td style="text-align: right;">4.31</td>
+</tr>
+</tbody>
+</table>
+<p>Conclusion: MongoDB wins Query 4 in all 36 full-grid scenarios. This
+query matches the document design: events are embedded inside trips, so
+filtering by error type requires no joins.</p>
+<h3 id="efficiency-benchmark">Efficiency benchmark</h3>
+<p>Benchmark method:</p>
+<ol type="1">
+<li>Generate synthetic data for each scenario.</li>
+<li>Load the generated data into PostgreSQL and MongoDB.</li>
+<li>Execute the four required queries in both implementations.</li>
+<li>Record load time and query time in milliseconds.</li>
+</ol>
+<p>The full benchmark was executed for all <code>3 x 3 x 4 = 36</code>
+required scenarios. The complete result table contains <code>288</code>
+measurements (<code>36 scenarios x 2 databases x 4 queries</code>) and
+is stored in <code>reports/query_benchmark_full_results.md</code>. The
+following table summarizes the full-grid averages and win counts:</p>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>query</th>
+<th style="text-align: right;">MongoDB avg, ms</th>
+<th style="text-align: right;">PostgreSQL avg, ms</th>
+<th style="text-align: right;">MongoDB wins</th>
+<th style="text-align: right;">PostgreSQL wins</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Q1 trips + user/stations</td>
+<td style="text-align: right;">9.34</td>
+<td style="text-align: right;"><strong>8.60</strong></td>
+<td style="text-align: right;">15/36</td>
+<td style="text-align: right;">21/36</td>
+</tr>
+<tr class="even">
+<td>Q2 user stats</td>
+<td style="text-align: right;">184.81</td>
+<td style="text-align: right;"><strong>12.85</strong></td>
+<td style="text-align: right;">0/36</td>
+<td style="text-align: right;">36/36</td>
+</tr>
+<tr class="odd">
+<td>Q3 station stats</td>
+<td style="text-align: right;">128.30</td>
+<td style="text-align: right;"><strong>29.52</strong></td>
+<td style="text-align: right;">0/36</td>
+<td style="text-align: right;">36/36</td>
+</tr>
+<tr class="even">
+<td>Q4 trips with ERROR</td>
+<td style="text-align: right;"><strong>2.23</strong></td>
+<td style="text-align: right;">7.18</td>
+<td style="text-align: right;">36/36</td>
+<td style="text-align: right;">0/36</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="figures/db_query_avg.svg"
+alt="Average full-grid query time for PostgreSQL and MongoDB" />
+<figcaption aria-hidden="true">Average full-grid query time for
+PostgreSQL and MongoDB</figcaption>
+</figure>
+<figure>
+<img src="figures/db_query_wins.svg"
+alt="Full-grid query win counts for PostgreSQL and MongoDB" />
+<figcaption aria-hidden="true">Full-grid query win counts for PostgreSQL
+and MongoDB</figcaption>
+</figure>
+<p>The per-query tables above show a representative excerpt from the
+same full-grid run. Full raw measurements are preserved as artifacts
+instead of being printed entirely in the PDF:</p>
+<ul>
+<li><code>reports/query_benchmark_full_results.md</code> for all
+PostgreSQL/MongoDB Query 1-4 timings.</li>
+<li><code>reports/query_benchmark_full_summary.md</code> for the
+full-grid averages and win counts.</li>
+</ul>
+<p>Short conclusions:</p>
+<ul>
+<li>Query 1 is similar in both designs. MongoDB benefits from embedded
+user/station snapshots, while PostgreSQL handles the joins efficiently
+at this scale.</li>
+<li>Query 2 is much faster in PostgreSQL because users and trips are
+first-class relational entities. In the embedded MongoDB design,
+grouping by embedded user snapshots scans trip documents.</li>
+<li>Query 3 is also better in PostgreSQL because station counts are
+natural aggregations over foreign keys. MongoDB must aggregate start and
+end station snapshots separately.</li>
+<li>Query 4 is better in MongoDB because events are embedded in trips
+and the query matches the nested event array directly.</li>
+<li>MongoDB load time was lower in these runs because one trip document
+contains all trip-side information, while PostgreSQL loads normalized
+rows into four tables.</li>
+</ul>
+<p>Comparison with a referenced MongoDB design: a reference-style
+implementation that keeps users and stations in separate collections
+must use <code>$lookup</code> for Query 1. In this project, trip
+documents intentionally embed user and station snapshots. This trades
+duplication for faster trip-centric reads and explains why Query 1 does
+not show the same severe <code>$lookup</code> bottleneck that appears in
+referenced MongoDB designs.</p>
+<h2 id="scalability-parameters">4. Scalability Parameters</h2>
+<p>The assignment requires evaluating:</p>
+<ul>
+<li>Users: <code>1k</code>, <code>10k</code>, <code>50k</code>.</li>
+<li>Trips: <code>10k</code>, <code>50k</code>, <code>100k</code>.</li>
+<li>Events per trip: <code>0</code>, <code>2</code>, <code>5</code>,
+<code>10</code>.</li>
+</ul>
+<p>The project code supports these parameters through:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run dss-project generate-data <span class="at">--users</span> 50000 <span class="at">--trips</span> 100000 <span class="at">--events-per-trip</span> 10</span></code></pre></div>
+<p>The project includes both lightweight commands for quick checks and
+full-grid benchmark commands for the assignment evaluation. The
+full-grid runs were executed and saved under
+<code>data/*_benchmark_full</code>; compact report artifacts are copied
+to <code>reports/*_full_*.md</code>.</p>
+<p>For section 2.1.2 specifically, the database benchmark command
+is:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run dss-project benchmark <span class="at">--db-queries</span> <span class="at">--full-grid</span> <span class="at">--output-dir</span> data/query_benchmark_full</span></code></pre></div>
+<p>The full grid covers all required parameter values: users
+<code>1k</code>, <code>10k</code>, <code>50k</code>; trips
+<code>10k</code>, <code>50k</code>, <code>100k</code>; events per trip
+<code>0</code>, <code>2</code>, <code>5</code>, <code>10</code>. It is
+intentionally not run by default because it creates up to one million
+event rows per scenario and can take a long time on a local laptop. In
+this report, the full-grid artifacts are already generated.</p>
+<h2 id="schema-evolution">5. Schema Evolution</h2>
+<p>Future change: all <code>BATTERY</code> events must include
+<code>battery_level</code>, an integer in <code>[0, 100]</code>.</p>
+<h3 id="postgresql-tortoise-aerich">PostgreSQL / Tortoise / Aerich</h3>
+<p>The relational design stores event-specific payloads in
+<code>events.event_value</code> as <code>JSONB</code>. Because of this,
+adding <code>battery_level</code> does not require adding a new
+relational column. The schema evolution is implemented as a constraint
+migration: all rows with <code>event_type = 'BATTERY'</code> must have
+<code>event_value.battery_level</code>, and the value must be an integer
+between <code>0</code> and <code>100</code>.</p>
+<p>Implementation resources:</p>
+<ul>
+<li>Tortoise models: <code>src/dss_project/models.py</code>.</li>
+<li>Aerich config: <code>src/dss_project/db_config.py</code>.</li>
+<li>Aerich settings in <code>pyproject.toml</code>, section
+<code>[tool.aerich]</code>.</li>
+<li>Migration file:
+<code>migrations/models/1_20260606143000_battery_level_constraint.py</code>.</li>
+</ul>
+<p>Migration command flow:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run aerich init <span class="at">-t</span> dss_project.db_config.TORTOISE_ORM</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run aerich init-db</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run aerich migrate <span class="at">--name</span> battery_level_constraint</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run aerich upgrade</span></code></pre></div>
+<p>For this project, the migration file is already provided. Its core
+SQL is:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode sql"><code class="sourceCode sql"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">ALTER</span> <span class="kw">TABLE</span> <span class="kw">events</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">ADD</span> <span class="kw">CONSTRAINT</span> chk_battery_event_has_level</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="kw">CHECK</span> (</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    event_type <span class="op">&lt;&gt;</span> <span class="st">&#39;BATTERY&#39;</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">OR</span> <span class="cf">CASE</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">WHEN</span> event_value ? <span class="st">&#39;battery_level&#39;</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>             <span class="kw">AND</span> jsonb_typeof(event_value<span class="op">-&gt;</span><span class="st">&#39;battery_level&#39;</span>) <span class="op">=</span> <span class="st">&#39;number&#39;</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>             <span class="kw">AND</span> (event_value<span class="op">-&gt;&gt;</span><span class="st">&#39;battery_level&#39;</span>) ~ <span class="st">&#39;^[0-9]+$&#39;</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">THEN</span> (event_value<span class="op">-&gt;&gt;</span><span class="st">&#39;battery_level&#39;</span>):<span class="ch">:int</span> <span class="kw">BETWEEN</span> <span class="dv">0</span> <span class="kw">AND</span> <span class="dv">100</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">ELSE</span> <span class="kw">FALSE</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">END</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div>
+<p>Verification result: an attempted PostgreSQL insert of a
+<code>BATTERY</code> event without <code>battery_level</code> was
+rejected by the check constraint.</p>
+<h3 id="mongodb">MongoDB</h3>
+<p>The document design embeds events inside trip documents. MongoDB can
+evolve this schema without changing a table definition. The practical
+migration has two steps:</p>
+<ol type="1">
+<li>Backfill existing <code>BATTERY</code> events that do not have
+<code>event_value.battery_level</code>.</li>
+<li>Enable collection validation so future trip documents cannot contain
+invalid <code>BATTERY</code> events.</li>
+</ol>
+<p>Implementation resource:</p>
+<ul>
+<li>MongoDB evolution script:
+<code>src/dss_project/schema_evolution.py</code>.</li>
+</ul>
+<p>Command:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run dss-project evolve-mongo-battery-level</span></code></pre></div>
+<p>The script uses <code>update_many(..., array_filters=...)</code> to
+backfill missing levels and <code>collMod</code> with a validator to
+enforce the new rule. The validator keeps the trip-centric document
+model unchanged, but adds a database-level guard for embedded battery
+events.</p>
+<p>Verification result: an attempted MongoDB insert of a trip document
+containing a <code>BATTERY</code> event without
+<code>battery_level</code> was rejected by the collection validator.</p>
+<h3 id="evolvability-comparison">Evolvability comparison</h3>
+<p>For this specific change, MongoDB is more evolvable operationally.
+The events are already embedded and flexible, so the new field can be
+added to existing documents with a targeted array backfill, and
+validation can be introduced without restructuring the collection.</p>
+<p>PostgreSQL is also able to handle the change cleanly because
+<code>event_value</code> is <code>JSONB</code>, but strict enforcement
+requires a migration and a more complex check constraint. The relational
+design is stronger when formal integrity guarantees matter, while the
+document design is simpler for incremental payload evolution.</p>
+<h2 id="spark-based-document-query-2">6. Spark-based Document Query
+2</h2>
+<p>The Spark-based implementation covers Query 2 for the document-based
+design:</p>
+<blockquote>
+<p>Return all users with number of trips performed and average trip
+duration.</p>
+</blockquote>
+<p>Implementation resources:</p>
+<ul>
+<li>Spark DataFrame implementation:
+<code>src/dss_project/spark_queries.py</code>, function
+<code>spark_document_query_2</code>.</li>
+<li>Spark container runner: <code>scripts/run_spark.py</code>.</li>
+<li>Benchmark runner:
+<code>src/dss_project/spark_benchmark.py</code>.</li>
+<li>Notebook output: <code>notebooks/adm_project.ipynb</code>.</li>
+<li>Full timing artifact:
+<code>reports/spark_query2_benchmark_full_results.md</code>.</li>
+<li>Full-grid summary artifact:
+<code>reports/spark_query2_benchmark_full_summary.md</code>.</li>
+</ul>
+<p>Spark reads the generated <code>mongo_trips.jsonl</code> file,
+computes trip duration from <code>start_time</code> and
+<code>end_time</code>, groups by embedded user fields, and returns
+<code>trips_count</code> plus <code>avg_duration_minutes</code>. The
+in-database implementation uses a MongoDB aggregation pipeline over the
+same trip documents.</p>
+<p>Benchmark command:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run dss-project benchmark <span class="at">--spark-query2</span> <span class="at">--full-grid</span> <span class="at">--output-dir</span> data/spark_query2_benchmark_full</span></code></pre></div>
+<p>Measured Query 2 runtimes:</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">users</th>
+<th style="text-align: right;">trips</th>
+<th style="text-align: right;">events/trip</th>
+<th style="text-align: right;">MongoDB, ms</th>
+<th style="text-align: right;">Spark, ms</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;"><strong>30.74</strong></td>
+<td style="text-align: right;">4874.11</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;"><strong>25.49</strong></td>
+<td style="text-align: right;">4821.40</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;"><strong>27.35</strong></td>
+<td style="text-align: right;">5132.06</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;"><strong>41.97</strong></td>
+<td style="text-align: right;">5162.26</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">50000</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;"><strong>136.57</strong></td>
+<td style="text-align: right;">5723.78</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">50000</td>
+<td style="text-align: right;">100000</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;"><strong>284.66</strong></td>
+<td style="text-align: right;">6403.81</td>
+</tr>
+</tbody>
+</table>
+<p>Full-grid summary:</p>
+<table>
+<thead>
+<tr class="header">
+<th>implementation</th>
+<th style="text-align: right;">avg, ms</th>
+<th style="text-align: right;">min, ms</th>
+<th style="text-align: right;">max, ms</th>
+<th style="text-align: right;">wins</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>MongoDB in-database</td>
+<td style="text-align: right;"><strong>136.29</strong></td>
+<td style="text-align: right;">25.49</td>
+<td style="text-align: right;">300.67</td>
+<td style="text-align: right;">36/36</td>
+</tr>
+<tr class="even">
+<td>Spark DataFrame</td>
+<td style="text-align: right;">5730.70</td>
+<td style="text-align: right;">4533.68</td>
+<td style="text-align: right;">7243.72</td>
+<td style="text-align: right;">0/36</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="figures/spark_query2_avg.svg"
+alt="Average full-grid Query 2 time for MongoDB and Spark" />
+<figcaption aria-hidden="true">Average full-grid Query 2 time for
+MongoDB and Spark</figcaption>
+</figure>
+<p>Conclusion: MongoDB is faster in all 36 measured local scenarios.
+This is expected because Query 2 is a relatively simple aggregation and
+MongoDB runs it inside an already warm database process. Spark has to
+start a Spark job, read JSONL files, infer/read schema, perform a
+shuffle, and collect the result. This startup and file-read overhead
+dominates at <code>10k</code> to <code>50k</code> trips.</p>
+<p>Spark remains useful for larger offline analytics, especially when
+data already lives in distributed storage or the workload includes
+multiple batch transformations. For the local datasets used here, the
+in-database MongoDB aggregation is the more efficient choice.</p>
+<p>Full raw measurements are stored in
+<code>reports/spark_query2_benchmark_full_results.md</code>.</p>
+<h2 id="graph-model">7. Graph Model</h2>
+<p>Neo4j uses:</p>
+<ul>
+<li>Nodes: <code>USER</code>, <code>TRIP</code>,
+<code>STATION</code>.</li>
+<li>Edges: <code>PERFORMED</code>, <code>STARTS_AT</code>,
+<code>ENDS_AT</code>.</li>
+</ul>
+<p>Required graph queries:</p>
+<ol type="1">
+<li>Given a user, find all stations reachable through their trips.</li>
+<li>Find the 3 most important stations by number of incoming and
+outgoing trips.</li>
+</ol>
+<p>The first query is natural in a graph model because it is a simple
+traversal from user to trips to stations. The second query is a
+degree-style centrality measure over trip-station relationships.</p>
+<p>Implementation resources:</p>
+<ul>
+<li>Neo4j loading and Cypher queries:
+<code>src/dss_project/graph_db.py</code>.</li>
+<li>Graph benchmark runner:
+<code>src/dss_project/graph_benchmark.py</code>.</li>
+<li>Notebook output: <code>notebooks/adm_project.ipynb</code>.</li>
+<li>Full timing artifact:
+<code>reports/graph_query_benchmark_full_results.md</code>.</li>
+<li>Full-grid summary artifact:
+<code>reports/graph_query_benchmark_full_summary.md</code>.</li>
+</ul>
+<p>The implemented graph schema is:</p>
+<pre class="text"><code>(:USER)-[:PERFORMED]-&gt;(:TRIP)
+(:TRIP)-[:STARTS_AT]-&gt;(:STATION)
+(:TRIP)-[:ENDS_AT]-&gt;(:STATION)</code></pre>
+<p>Constraints are created on <code>USER.user_id</code>,
+<code>TRIP.trip_id</code>, and <code>STATION.station_id</code>.</p>
+<p>Query 1, stations reachable through one user’s trips:</p>
+<pre class="cypher"><code>MATCH (:USER {user_id: $user_id})-[:PERFORMED]-&gt;(:TRIP)-[:STARTS_AT|ENDS_AT]-&gt;(s:STATION)
+RETURN DISTINCT s.station_id AS station_id, s.name AS name, s.city AS city
+ORDER BY station_id
+LIMIT 20</code></pre>
+<p>Query 2, top 3 stations by incoming/outgoing trips:</p>
+<pre class="cypher"><code>MATCH (t:TRIP)-[:STARTS_AT|ENDS_AT]-&gt;(s:STATION)
+WITH s, COUNT(t) AS trips_count
+RETURN s.station_id AS station_id, s.name AS name, trips_count
+ORDER BY trips_count DESC, station_id ASC
+LIMIT 3</code></pre>
+<p>Benchmark command:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run dss-project benchmark <span class="at">--graph-queries</span> <span class="at">--full-grid</span> <span class="at">--output-dir</span> data/graph_query_benchmark_full</span></code></pre></div>
+<p>Measured graph query runtimes for Query 1, reachable stations for
+<code>user_id = 1</code>:</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">users</th>
+<th style="text-align: right;">trips</th>
+<th style="text-align: right;">events/trip</th>
+<th style="text-align: right;">load, ms</th>
+<th style="text-align: right;">query, ms</th>
+<th style="text-align: right;">rows</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4418.46</td>
+<td style="text-align: right;">95.58</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">855.47</td>
+<td style="text-align: right;">10.88</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">908.49</td>
+<td style="text-align: right;">10.07</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">790.60</td>
+<td style="text-align: right;">45.85</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">50000</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4685.18</td>
+<td style="text-align: right;">118.08</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">50000</td>
+<td style="text-align: right;">100000</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">11169.58</td>
+<td style="text-align: right;">6.70</td>
+<td style="text-align: right;">6</td>
+</tr>
+</tbody>
+</table>
+<p>Measured graph query runtimes for Query 2, top 3 stations by trip
+degree:</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">users</th>
+<th style="text-align: right;">trips</th>
+<th style="text-align: right;">events/trip</th>
+<th style="text-align: right;">load, ms</th>
+<th style="text-align: right;">query, ms</th>
+<th style="text-align: right;">rows</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4418.46</td>
+<td style="text-align: right;">83.66</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">855.47</td>
+<td style="text-align: right;">8.22</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">908.49</td>
+<td style="text-align: right;">11.02</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">790.60</td>
+<td style="text-align: right;">12.52</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">50000</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4685.18</td>
+<td style="text-align: right;">96.90</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">50000</td>
+<td style="text-align: right;">100000</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">11169.58</td>
+<td style="text-align: right;">63.76</td>
+<td style="text-align: right;">3</td>
+</tr>
+</tbody>
+</table>
+<p>Full-grid summary:</p>
+<table>
+<thead>
+<tr class="header">
+<th>query</th>
+<th style="text-align: right;">avg, ms</th>
+<th style="text-align: right;">min, ms</th>
+<th style="text-align: right;">max, ms</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GQ1 reachable stations</td>
+<td style="text-align: right;">27.67</td>
+<td style="text-align: right;">4.64</td>
+<td style="text-align: right;">118.08</td>
+</tr>
+<tr class="even">
+<td>GQ2 top degree stations</td>
+<td style="text-align: right;">42.41</td>
+<td style="text-align: right;">4.90</td>
+<td style="text-align: right;">96.90</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="figures/neo4j_graph_query_avg.svg"
+alt="Average full-grid Neo4j graph query time" />
+<figcaption aria-hidden="true">Average full-grid Neo4j graph query
+time</figcaption>
+</figure>
+<p>Efficiency discussion:</p>
+<ul>
+<li>Query 1 is local to one user. With the <code>USER.user_id</code>
+constraint, Neo4j starts from one user node and traverses only that
+user’s <code>PERFORMED</code> trips plus the connected start/end
+stations. Its runtime mostly depends on the number of trips for the
+selected user, not on the total number of users.</li>
+<li>Query 2 scans trip-station relationships and aggregates counts by
+station. Its runtime grows with the number of trips because every trip
+contributes one <code>STARTS_AT</code> and one <code>ENDS_AT</code>
+relationship.</li>
+<li>The number of events per trip does not affect the graph queries
+directly, because events are not part of the required graph schema.
+Differences between event scenarios mostly come from data
+generation/loading noise and Neo4j cache warm-up.</li>
+<li>The first measured <code>1k/10k/0</code> scenario is slower than
+later <code>1k/10k</code> scenarios because it includes cold-cache
+effects after graph reload. The larger <code>10k/50k/2</code> scenario
+shows the expected increase for both loading and query execution.</li>
+</ul>
+<p>Full raw measurements are stored in
+<code>reports/graph_query_benchmark_full_results.md</code>.</p>
+<h2 id="spark-graph-queries">8. Spark Graph Queries</h2>
+<p>The Spark implementation uses station-to-station edges derived from
+trips:</p>
+<ul>
+<li><code>src = start_station_id</code>.</li>
+<li><code>dst = end_station_id</code>.</li>
+</ul>
+<p>Implemented Spark queries:</p>
+<ul>
+<li>Top 3 stations by iterative PageRank.</li>
+<li>Connected components of the undirected station graph using label
+propagation.</li>
+</ul>
+<p>Implementation resources:</p>
+<ul>
+<li>GraphFrames PageRank: <code>src/dss_project/spark_queries.py</code>,
+function <code>spark_top_stations_pagerank_graphframes</code>.</li>
+<li>GraphFrames Connected Components:
+<code>src/dss_project/spark_queries.py</code>, function
+<code>spark_station_components_graphframes</code>.</li>
+<li>Spark container runner: <code>scripts/run_spark.py</code>.</li>
+<li>Spark graph benchmark runner:
+<code>src/dss_project/spark_graph_benchmark.py</code>.</li>
+<li>Notebook output: <code>notebooks/adm_project.ipynb</code>.</li>
+<li>Full timing artifact:
+<code>reports/spark_graph_benchmark_full_results.md</code>.</li>
+<li>Full-grid summary artifact:
+<code>reports/spark_graph_benchmark_full_summary.md</code>.</li>
+</ul>
+<p>The project uses the <strong>GraphFrames</strong> library
+(<code>graphframes:graphframes:0.8.4-spark3.5-s_2.12</code>) for the
+distributed graph algorithms, as required by the assignment
+specification. GraphFrames is loaded at <code>spark-submit</code> time
+via the <code>--packages</code> flag, which downloads the JAR from Maven
+Central automatically.</p>
+<ul>
+<li>PageRank uses
+<code>GraphFrame.pageRank(resetProbability=0.15, maxIter=10)</code>.</li>
+<li>Connected components use
+<code>GraphFrame.connectedComponents()</code> on the undirected station
+graph (edges are bidirectional: each trip adds both a forward and
+backward edge).</li>
+</ul>
+<p>Benchmark command:</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run dss-project benchmark <span class="at">--spark-graph</span> <span class="at">--full-grid</span> <span class="at">--output-dir</span> data/spark_graph_benchmark_full</span></code></pre></div>
+<p>Measured Spark graph runtimes (GraphFrames):</p>
+<p>PageRank top 3 stations:</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">users</th>
+<th style="text-align: right;">trips</th>
+<th style="text-align: right;">events/trip</th>
+<th style="text-align: right;">runtime, ms</th>
+<th style="text-align: right;">rows</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">8403.91</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">9188.77</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">9268.35</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">9299.86</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">50000</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">7489.83</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">50000</td>
+<td style="text-align: right;">100000</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">7692.47</td>
+<td style="text-align: right;">3</td>
+</tr>
+</tbody>
+</table>
+<p>Station connected components:</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">users</th>
+<th style="text-align: right;">trips</th>
+<th style="text-align: right;">events/trip</th>
+<th style="text-align: right;">runtime, ms</th>
+<th style="text-align: right;">rows</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">36215.40</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">37486.63</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">36571.26</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">36034.96</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">50000</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">6280.44</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">50000</td>
+<td style="text-align: right;">100000</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">6525.98</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+<p>Full-grid summary:</p>
+<table>
+<thead>
+<tr class="header">
+<th>algorithm</th>
+<th style="text-align: right;">avg, ms</th>
+<th style="text-align: right;">min, ms</th>
+<th style="text-align: right;">max, ms</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>PageRank top 3</td>
+<td style="text-align: right;">8157.63</td>
+<td style="text-align: right;">7037.85</td>
+<td style="text-align: right;">10057.64</td>
+</tr>
+<tr class="even">
+<td>Connected components</td>
+<td style="text-align: right;">21741.16</td>
+<td style="text-align: right;">6067.81</td>
+<td style="text-align: right;">255324.42</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="figures/spark_graph_avg.svg"
+alt="Average full-grid Spark GraphFrames runtime" />
+<figcaption aria-hidden="true">Average full-grid Spark GraphFrames
+runtime</figcaption>
+</figure>
+<p>Efficiency discussion:</p>
+<ul>
+<li>PageRank is stable across the full grid (~7–10 s) because
+<code>GraphFrame.pageRank()</code> runs 10 iterations over the
+deduplicated station-to-station edge set. Since there are only 120
+stations, the unique edge count is bounded regardless of trip
+volume.</li>
+<li>Connected Components (<code>GraphFrame.connectedComponents()</code>)
+uses Pregel-based message propagation with checkpointing. Most full-grid
+runs are around 6–8 s after warm-up, but cold/checkpoint-heavy runs can
+be much slower; one full-grid run reached 255 s. This shows the Pregel
+overhead dominates for small graphs.</li>
+<li>Events per trip do not affect these Spark graph algorithms because
+the station graph is derived from trips only. Event count affects data
+generation size but not graph topology.</li>
+<li>The station graph is deduped with <code>distinct()</code> before
+building the GraphFrame, so the number of unique edges does not grow
+proportionally with trips beyond the 120-station saturation point.</li>
+</ul>
+<p>Full raw measurements are stored in
+<code>reports/spark_graph_benchmark_full_results.md</code>.</p>
+<h2 id="partitioning-plan">9. Partitioning Plan</h2>
+<p>If trips are partitioned by user:</p>
+<ul>
+<li>Query 2 benefits because user-level trip statistics are local to
+partitions.</li>
+<li>Station-level Query 3 is worse because trips for one station are
+spread across many user partitions.</li>
+<li>GQ1 (“stations reachable by a user”) benefits: all trips performed
+by the queried user reside in the same partition, so the graph traversal
+can be resolved locally without cross-partition access.</li>
+<li>GQ2 (“top 3 stations by incoming/outgoing trips”) is worse:
+computing STARTS_AT and ENDS_AT totals requires aggregating across all
+user partitions, since every partition holds a different subset of trips
+for each station.</li>
+</ul>
+<p>If trips are partitioned by start station:</p>
+<ul>
+<li>Query 3 benefits for counting trip starts because trips departing
+from a given station are co-located.</li>
+<li>Station importance queries (GQ2) benefit partially: STARTS_AT counts
+are local to the station’s partition, but ENDS_AT counts still require
+scanning other partitions (a trip ending at station S may have started
+elsewhere).</li>
+<li>Query 2 becomes worse because one user’s trips may be distributed
+across many station partitions.</li>
+<li>GQ1 (“stations reachable by a user”) is worse: a user’s trips are
+spread across multiple station partitions, so collecting all trips and
+their associated start/end stations requires cross-partition
+lookups.</li>
+</ul>
+<p>Chosen strategy: partition trips by start station for this platform.
+The reason is that mobility analytics often focus on station load,
+origin/destination flows, and operational balancing. User-level
+analytics can still be computed with secondary indexes or batch
+processing. For graph workloads, GQ2 benefits from start-station
+locality, and GQ1 can be answered at acceptable cost via a secondary
+index on user_id.</p>
+<h2 id="replication-plan">10. Replication Plan</h2>
+<p>With single-leader asynchronous replication, writes go to the primary
+replica and are later copied to two secondary replicas.</p>
+<p>If a query is served by a secondary replica, it may read stale
+data:</p>
+<p><strong>Part 1 (relational / document queries):</strong></p>
+<ul>
+<li>Query 1 may miss recently completed trips, so the returned trip list
+is a subset of the current state.</li>
+<li>Query 2 may undercount trips or compute an old average duration,
+producing incorrect per-user statistics.</li>
+<li>Query 3 may show outdated station start/end counts; stations with
+recent activity appear less popular than they are.</li>
+<li>Query 4 may miss <code>ERROR</code> events from new trips, returning
+fewer affected trips than the current state.</li>
+</ul>
+<p><strong>Part 2 (graph queries):</strong></p>
+<ul>
+<li>GQ1 (“stations reachable by a user”): a secondary replica may not
+yet reflect trips recently performed by the queried user. Stations
+reachable only through those new trips will be absent from the result.
+The query remains safe (no incorrect stations are returned), but the
+result set may be incomplete.</li>
+<li>GQ2 (“top 3 stations by incoming/outgoing trips”): STARTS_AT and
+ENDS_AT counts on a secondary replica may be lower than the primary’s
+current values because recent trips are not yet replicated. A different
+set of stations could rank in the top 3 compared to a primary-consistent
+read, making the ranking potentially incorrect.</li>
+</ul>
+<p>For dashboards and exploratory analytics this staleness may be
+acceptable. For billing, incident handling, and operational alerts,
+queries should read from the primary or from a secondary only after
+verifying that replication lag is within an acceptable bound.</p>
+<h2 id="implementation-artifacts">11. Implementation Artifacts</h2>
+<ul>
+<li>PostgreSQL Tortoise ORM schema:
+<code>src/dss_project/models.py</code>.</li>
+<li>Reference PostgreSQL SQL DDL: <code>sql/schema.sql</code>.</li>
+<li>Data generator:
+<code>src/dss_project/data_generation.py</code>.</li>
+<li>Relational loading and queries through Tortoise ORM:
+<code>src/dss_project/relational.py</code>.</li>
+<li>Document queries: <code>src/dss_project/document.py</code>.</li>
+<li>Graph queries: <code>src/dss_project/graph_db.py</code>.</li>
+<li>Spark queries: <code>src/dss_project/spark_queries.py</code>.</li>
+<li>Spark Query 2 benchmark:
+<code>src/dss_project/spark_benchmark.py</code>.</li>
+<li>Notebook: <code>notebooks/adm_project.ipynb</code>.</li>
+</ul>
+</body>
+</html>

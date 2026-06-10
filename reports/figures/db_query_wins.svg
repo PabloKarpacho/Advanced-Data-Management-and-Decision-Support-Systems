@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="356" viewBox="0 0 980 356">
+<style>
+text{font-family:Arial,Helvetica,sans-serif;fill:#202020}
+.title{font-size:22px;font-weight:700}
+.subtitle{font-size:13px;fill:#555}
+.label{font-size:13px}
+.small{font-size:12px;fill:#444}
+.axis{stroke:#d0d0d0;stroke-width:1}
+.grid{stroke:#ececec;stroke-width:1}
+</style>
+<rect x="0" y="0" width="100%" height="100%" fill="#ffffff"/>
+<text x="34" y="34" class="title">Full-grid win counts</text>
+<text x="34" y="58" class="subtitle">36 scenarios per query; lower query time wins.</text>
+<text x="34" y="102" class="label">Q1 trips + user/stations</text>
+<rect x="245" y="82" width="210.4" height="24" fill="#4c78a8"/>
+<rect x="455.4" y="82" width="294.6" height="24" fill="#f58518"/>
+<text x="764" y="99" class="small">MongoDB 15 / PostgreSQL 21</text>
+<text x="34" y="156" class="label">Q2 user stats</text>
+<rect x="245" y="136" width="0.0" height="24" fill="#4c78a8"/>
+<rect x="245.0" y="136" width="505.0" height="24" fill="#f58518"/>
+<text x="764" y="153" class="small">MongoDB 0 / PostgreSQL 36</text>
+<text x="34" y="210" class="label">Q3 station stats</text>
+<rect x="245" y="190" width="0.0" height="24" fill="#4c78a8"/>
+<rect x="245.0" y="190" width="505.0" height="24" fill="#f58518"/>
+<text x="764" y="207" class="small">MongoDB 0 / PostgreSQL 36</text>
+<text x="34" y="264" class="label">Q4 trips with ERROR</text>
+<rect x="245" y="244" width="505.0" height="24" fill="#4c78a8"/>
+<rect x="750.0" y="244" width="0.0" height="24" fill="#f58518"/>
+<text x="764" y="261" class="small">MongoDB 36 / PostgreSQL 0</text>
+<rect x="245" y="322" width="14" height="14" fill="#4c78a8"/>
+<text x="265" y="333" class="small">MongoDB</text>
+<rect x="375" y="322" width="14" height="14" fill="#f58518"/>
+<text x="395" y="333" class="small">PostgreSQL</text>
+</svg>

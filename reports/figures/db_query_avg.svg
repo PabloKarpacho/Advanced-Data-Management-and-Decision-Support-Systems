@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="484" viewBox="0 0 980 484">
+<style>
+text{font-family:Arial,Helvetica,sans-serif;fill:#202020}
+.title{font-size:22px;font-weight:700}
+.subtitle{font-size:13px;fill:#555}
+.label{font-size:13px}
+.small{font-size:12px;fill:#444}
+.axis{stroke:#d0d0d0;stroke-width:1}
+.grid{stroke:#ececec;stroke-width:1}
+</style>
+<rect x="0" y="0" width="100%" height="100%" fill="#ffffff"/>
+<text x="34" y="34" class="title">PostgreSQL vs MongoDB query time</text>
+<text x="34" y="58" class="subtitle">Average over all 36 full-grid scenarios; log-scaled bars, exact ms shown.</text>
+<line x1="245" y1="68" x2="720" y2="68" class="axis"/>
+<text x="34" y="108" class="label">Q1 trips + user/stations</text>
+<rect x="245" y="94" width="212.4" height="18" rx="2" fill="#4c78a8"/>
+<text x="465.4" y="108" class="small">MongoDB: 9.34 ms</text>
+<rect x="245" y="120" width="205.6" height="18" rx="2" fill="#f58518"/>
+<text x="458.6" y="134" class="small">PostgreSQL: 8.60 ms</text>
+<text x="34" y="190" class="label">Q2 user stats</text>
+<rect x="245" y="176" width="475.0" height="18" rx="2" fill="#4c78a8"/>
+<text x="728.0" y="190" class="small">MongoDB: 184.81 ms</text>
+<rect x="245" y="202" width="238.9" height="18" rx="2" fill="#f58518"/>
+<text x="491.9" y="216" class="small">PostgreSQL: 12.85 ms</text>
+<text x="34" y="272" class="label">Q3 station stats</text>
+<rect x="245" y="258" width="442.0" height="18" rx="2" fill="#4c78a8"/>
+<text x="695.0" y="272" class="small">MongoDB: 128.30 ms</text>
+<rect x="245" y="284" width="310.8" height="18" rx="2" fill="#f58518"/>
+<text x="563.8" y="298" class="small">PostgreSQL: 29.52 ms</text>
+<text x="34" y="354" class="label">Q4 trips with ERROR</text>
+<rect x="245" y="340" width="106.5" height="18" rx="2" fill="#4c78a8"/>
+<text x="359.5" y="354" class="small">MongoDB: 2.23 ms</text>
+<rect x="245" y="366" width="191.0" height="18" rx="2" fill="#f58518"/>
+<text x="444.0" y="380" class="small">PostgreSQL: 7.18 ms</text>
+<rect x="245" y="439" width="14" height="14" fill="#4c78a8"/>
+<text x="265" y="450" class="small">MongoDB</text>
+<rect x="405" y="439" width="14" height="14" fill="#f58518"/>
+<text x="425" y="450" class="small">PostgreSQL</text>
+</svg>
